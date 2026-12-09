@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 import app as app_module
-from ai import TaskDraft
+from ai import TaskDraft, groq_base_url
 
 client = TestClient(app_module.app)
 
@@ -10,6 +10,9 @@ def test_home_and_static_ui_routes():
     home = client.get("/")
     assert home.status_code == 200
     assert "Jiravo" in home.text
+    assert "dragstart" in home.text
+    assert "event.dataTransfer.getData" in home.text
+    assert "Edit task" in home.text
     assert client.get("/static/index.html").status_code == 200
 
 
@@ -40,7 +43,7 @@ def test_ai_route_falls_back_on_provider_error(monkeypatch):
     monkeypatch.setenv("GROQ_MODEL", "test-model")
 
     def fail(_problem):
-        return TaskDraft(title="Original issue", description="", subtasks=[]), False
+        return TaskDraft(title="Original issue", description="", subtasks=[]), False, "Groq request failed."
 
     monkeypatch.setattr(app_module, "draft_task", fail)
     response = client.post("/api/ai/draft", json={"problem": "Original issue"})
@@ -52,3 +55,47 @@ def test_ai_route_falls_back_on_provider_error(monkeypatch):
 def test_ai_draft_rejects_empty_problem():
     response = client.post("/api/ai/draft", json={"problem": " "})
     assert response.status_code == 422
+
+
+def test_groq_base_url_removes_sdk_endpoint_suffix(monkeypatch):
+    monkeypatch.setenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1/")
+    assert groq_base_url() == "https://api.groq.com"
+
+
+def test_projects_tasks_status_subtasks_and_isolation():
+    first = client.post("/api/projects", json={"name": "Jiravo test project"})
+    assert first.status_code == 201
+    first_project = first.json()
+    second = client.post("/api/projects", json={"name": "Jiravo isolated project"})
+    assert second.status_code == 201
+    second_project = second.json()
+    try:
+        created = client.post(f"/api/projects/{first_project['id']}/tasks", json={
+            "title": "Wire task creation", "description": "Create and move tasks",
+            "priority": "High", "subtasks": ["Add route", "Render board"],
+        })
+        assert created.status_code == 201
+        task = created.json()
+        assert len(task["subtasks"]) == 2
+        assert client.get(f"/api/projects/{second_project['id']}/tasks").json() == []
+
+        moved = client.patch(f"/api/tasks/{task['id']}", json={"status": "QA"})
+        assert moved.status_code == 200
+        assert moved.json()["status"] == "QA"
+        edited = client.patch(f"/api/tasks/{task['id']}", json={
+            "title": "Updated task title", "description": "Updated details",
+            "assignee": "developer@example.com", "subtasks": ["Updated first step"],
+        })
+        assert edited.status_code == 200
+        assert edited.json()["title"] == "Updated task title"
+        assert edited.json()["status"] == "QA"
+        # Editing intentionally replaces the subtask rows, so fetch its new ID.
+        current = client.get(f"/api/projects/{first_project['id']}/tasks").json()[0]
+        assert current["subtasks"][0]["title"] == "Updated first step"
+        toggled = client.patch(f"/api/subtasks/{current['subtasks'][0]['id']}", json={"is_done": True})
+        assert toggled.status_code == 200 and toggled.json()["is_done"] is True
+        assert client.get(f"/api/projects/{first_project['id']}/tasks").json()[0]["status"] == "QA"
+        assert client.delete(f"/api/tasks/{task['id']}").status_code == 204
+    finally:
+        client.delete(f"/api/projects/{first_project['id']}")
+        client.delete(f"/api/projects/{second_project['id']}")

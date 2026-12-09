@@ -4,129 +4,239 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f8fa">
-  <title>Jiravo — Project workspace</title>
+  <title>Jiravo | Project workspace</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  </style>
+  <style>body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}dialog::backdrop{background:rgb(15 23 42/.35)}</style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
   <div class="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
     <aside class="border-b border-slate-200 bg-white p-5 lg:min-h-screen lg:border-b-0 lg:border-r">
-      <a href="/" class="flex items-center gap-3 text-lg font-bold tracking-tight">
-        <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-white">J</span> Jiravo
-      </a>
-      <div class="mt-10 flex items-center justify-between">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Projects</h2>
-        <button aria-label="Create project" class="rounded-lg px-2 py-1 text-lg text-slate-500 hover:bg-slate-100">+</button>
-      </div>
-      <nav class="mt-3 space-y-1" aria-label="Projects">
-        <button class="w-full rounded-lg bg-indigo-50 px-3 py-2.5 text-left text-sm font-semibold text-indigo-700">Product workspace</button>
-        <button class="w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-600 hover:bg-slate-50">Engineering</button>
-        <button class="w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-600 hover:bg-slate-50">Customer portal</button>
-      </nav>
-      <div class="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <p class="text-sm font-semibold">A clear place for work</p>
-        <p class="mt-1 text-xs leading-5 text-slate-500">Projects keep tasks focused and teams aligned.</p>
-      </div>
-      <div class="mt-6 flex items-center gap-3 border-t border-slate-100 pt-5">
-        <div class="grid h-9 w-9 place-items-center rounded-full bg-amber-100 text-xs font-bold text-amber-800">JD</div>
-        <div><p class="text-sm font-medium">Jordan Davis</p><p class="text-xs text-slate-500">Workspace member</p></div>
-      </div>
+      <a href="/" class="flex items-center gap-3 text-lg font-bold tracking-tight"><span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-white">J</span>Jiravo</a>
+      <div class="mt-10 flex items-center justify-between"><h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Projects</h2><button id="new-project" aria-label="Create project" class="rounded-lg px-2 py-1 text-xl text-slate-500 hover:bg-slate-100">+</button></div>
+      <nav id="project-list" class="mt-3 space-y-1" aria-label="Projects"></nav>
+      <div class="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-sm font-semibold">A clear place for work</p><p class="mt-1 text-xs leading-5 text-slate-500">Every project has its own task board.</p></div>
+      <div class="mt-6 border-t border-slate-100 pt-5"><p class="text-xs text-slate-500">Workspace tasks</p></div>
     </aside>
 
     <main class="min-w-0 p-5 sm:p-8">
       <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p class="text-sm text-slate-500">Projects <span class="mx-1">/</span> Product workspace</p>
-          <h1 class="mt-1 text-2xl font-bold tracking-tight">Product workspace</h1>
-          <p class="mt-1 text-sm text-slate-500">Plan work, keep details together, and see what’s moving.</p>
-        </div>
-        <button id="new-task-button" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">+ New task</button>
+        <div><p class="text-sm text-slate-500">Projects <span class="mx-1">/</span> <span id="breadcrumb-project">Select a project</span></p><div class="mt-1 flex items-center gap-3"><h1 id="project-title" class="text-2xl font-bold tracking-tight">Your projects</h1><button id="delete-project" class="hidden rounded-md px-2 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50">Delete project</button></div><p class="mt-1 text-sm text-slate-500">Create tasks, move work forward, and keep details together.</p></div>
+        <button id="new-task" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50" disabled>+ New task</button>
       </header>
-
-      <section class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Task board">
-        <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-3">
-          <div class="mb-3 flex items-center justify-between px-1"><h2 class="text-sm font-semibold">To Do</h2><span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500">2</span></div>
-          <article class="mb-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-            <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Improve onboarding checklist</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div>
-            <p class="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">Make the first project setup easier for new team members.</p>
-            <div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">Medium</span><span class="text-xs text-slate-500">Due Jun 18</span></div>
-          </article>
-          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Review empty states</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div><div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">Low</span><span class="text-xs text-slate-500">Due Jun 20</span></div></article>
-        </div>
-        <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-3">
-          <div class="mb-3 flex items-center justify-between px-1"><h2 class="text-sm font-semibold">In Progress</h2><span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500">1</span></div>
-          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Build team dashboard</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div><p class="mt-2 text-xs leading-5 text-slate-500">Bring active work and recent updates into one view.</p><div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700">High</span><span class="text-xs text-slate-500">Due Jun 16</span></div></article>
-        </div>
-        <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-3">
-          <div class="mb-3 flex items-center justify-between px-1"><h2 class="text-sm font-semibold">QA</h2><span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500">1</span></div>
-          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Check notification settings</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div><div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">Medium</span><span class="text-xs text-slate-500">Due Jun 17</span></div></article>
-        </div>
-        <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-3">
-          <div class="mb-3 flex items-center justify-between px-1"><h2 class="text-sm font-semibold">Released</h2><span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500">1</span></div>
-          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Refresh project overview</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div><div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">Low</span><span class="text-xs text-slate-500">Released Jun 10</span></div></article>
-        </div>
-      </section>
-      <footer class="mt-8 text-center text-xs text-slate-400">Jiravo workspace preview · Your projects, your team’s work</footer>
+      <p id="notice" role="status" class="mt-5 min-h-5 text-sm text-slate-600"></p>
+      <section id="board" class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Task board"></section>
+      <footer class="mt-8 text-center text-xs text-slate-400">Jiravo workspace</footer>
     </main>
   </div>
-  <dialog id="task-dialog" class="w-[min(92vw,620px)] rounded-2xl border border-slate-200 p-0 shadow-2xl backdrop:bg-slate-900/30">
+
+  <dialog id="task-dialog" class="w-[min(94vw,650px)] rounded-2xl border border-slate-200 p-0 shadow-2xl">
     <form id="task-form" class="space-y-4 p-6">
-      <div class="flex items-start justify-between"><div><h2 class="text-lg font-bold">Draft a task</h2><p class="mt-1 text-sm text-slate-500">Describe the problem. AI can suggest a title, details, and steps.</p></div><button type="button" id="close-task-dialog" aria-label="Close" class="rounded-lg px-2 text-xl text-slate-400 hover:bg-slate-100">×</button></div>
-      <label class="block text-sm font-medium">Title / problem
-        <div class="mt-1 flex gap-2"><input id="task-title" required maxlength="160" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="What needs to be done?"><button id="ai-draft-button" type="button" class="shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100">✦ AI draft</button></div>
-      </label>
-      <label class="block text-sm font-medium">Description<textarea id="task-description" rows="4" maxlength="4000" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Add helpful context..."></textarea></label>
-      <div><p class="text-sm font-medium">Subtasks</p><div id="draft-subtasks" class="mt-2 space-y-2"></div><button id="add-subtask" type="button" class="mt-2 text-sm font-semibold text-indigo-700 hover:text-indigo-900">+ Add a step</button></div>
+      <div class="flex items-start justify-between"><div><h2 class="text-lg font-bold">New task</h2><p class="mt-1 text-sm text-slate-500">Add details manually or draft them with AI.</p></div><button type="button" data-close-task aria-label="Close" class="rounded-lg px-2 text-xl text-slate-400 hover:bg-slate-100">×</button></div>
+      <label class="block text-sm font-medium">Title / problem<div class="mt-1 flex gap-2"><input id="task-title" required maxlength="160" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="What needs to be done?"><button id="ai-draft" type="button" class="shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700">AI draft</button></div></label>
+      <label class="block text-sm font-medium">Description<textarea id="task-description" rows="3" maxlength="4000" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Helpful context..."></textarea></label>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="text-sm font-medium">Priority<select id="task-priority" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select></label>
+        <label class="text-sm font-medium">Issue date<input id="task-issue-date" type="date" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+        <label class="text-sm font-medium">Due date<input id="task-due-date" type="date" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+        <label class="text-sm font-medium">Assignee<input id="task-assignee" maxlength="160" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Name or email"></label>
+        <label class="text-sm font-medium">Assigned by<input id="task-assigned-by" maxlength="160" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Creator / reporter"></label>
+      </div>
+      <div><div class="flex items-center justify-between"><p class="text-sm font-medium">Subtasks</p><button type="button" id="add-subtask" class="text-sm font-semibold text-indigo-700">+ Add step</button></div><div id="subtask-inputs" class="mt-2 space-y-2"></div></div>
       <p id="draft-message" role="status" class="min-h-5 text-sm text-slate-500"></p>
-      <div class="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" id="cancel-task" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button><button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Save draft</button></div>
+      <div class="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" data-close-task class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button><button id="save-task" type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">Create task</button></div>
     </form>
   </dialog>
+
   <script>
-    const dialog = document.querySelector('#task-dialog');
-    const titleInput = document.querySelector('#task-title');
-    const descriptionInput = document.querySelector('#task-description');
-    const subtasks = document.querySelector('#draft-subtasks');
-    const message = document.querySelector('#draft-message');
-    function addSubtask(value = '') {
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-2';
-      const input = document.createElement('input');
-      input.type = 'text'; input.maxLength = 240; input.value = value;
-      input.placeholder = 'Short actionable step';
-      input.className = 'min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm';
-      const remove = document.createElement('button');
-      remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', 'Remove subtask');
-      remove.className = 'rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-100';
-      remove.addEventListener('click', () => row.remove());
-      row.append(input, remove); subtasks.append(row);
+    const statuses = ['To Do', 'In Progress', 'QA', 'Released'];
+    const projectList = document.querySelector('#project-list');
+    const board = document.querySelector('#board');
+    const notice = document.querySelector('#notice');
+    const taskDialog = document.querySelector('#task-dialog');
+    const taskForm = document.querySelector('#task-form');
+    const taskTitle = document.querySelector('#task-title');
+    const taskDescription = document.querySelector('#task-description');
+    const subtaskInputs = document.querySelector('#subtask-inputs');
+    let projects = [];
+    let currentProject = null;
+    let editingTaskId = null;
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {headers: {'Content-Type': 'application/json'}, ...options});
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.detail || `Request failed (${response.status})`);
+      }
+      return response.status === 204 ? null : response.json();
     }
-    document.querySelector('#new-task-button').addEventListener('click', () => { dialog.showModal(); titleInput.focus(); });
-    document.querySelector('#close-task-dialog').addEventListener('click', () => dialog.close());
-    document.querySelector('#cancel-task').addEventListener('click', () => dialog.close());
-    document.querySelector('#add-subtask').addEventListener('click', () => addSubtask());
-    document.querySelector('#ai-draft-button').addEventListener('click', async (event) => {
-      const button = event.currentTarget;
-      const problem = titleInput.value.trim();
-      if (!problem) { message.textContent = 'Enter a problem first.'; titleInput.focus(); return; }
-      button.disabled = true; button.textContent = 'Drafting…'; message.textContent = 'Preparing your draft…';
+    function showError(error) { notice.textContent = error.message || String(error); notice.className = 'mt-5 min-h-5 text-sm text-rose-600'; }
+    function showMessage(text) { notice.textContent = text; notice.className = 'mt-5 min-h-5 text-sm text-slate-600'; }
+    function make(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; }
+
+    async function loadProjects(selectedId) {
+      projects = await api('/api/projects');
+      if (selectedId) currentProject = projects.find(p => p.id === selectedId) || null;
+      else currentProject = projects.find(p => p.id === currentProject?.id) || projects[0] || null;
+      renderProjects();
+      document.querySelector('#new-task').disabled = !currentProject;
+      document.querySelector('#delete-project').classList.toggle('hidden', !currentProject);
+      document.querySelector('#project-title').textContent = currentProject?.name || 'Your projects';
+      document.querySelector('#breadcrumb-project').textContent = currentProject?.name || 'Select a project';
+      if (!currentProject) { board.replaceChildren(make('p', 'col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500', 'Create a project to get started.')); return; }
+      await loadTasks();
+    }
+
+    function renderProjects() {
+      projectList.replaceChildren();
+      for (const project of projects) {
+        const button = make('button', `w-full rounded-lg px-3 py-2.5 text-left text-sm ${project.id === currentProject?.id ? 'bg-indigo-50 font-semibold text-indigo-700' : 'text-slate-600 hover:bg-slate-50'}`, project.name);
+        button.addEventListener('click', async () => { currentProject = project; await loadProjects(project.id); });
+        projectList.append(button);
+      }
+    }
+
+    async function loadTasks() {
+      const tasks = await api(`/api/projects/${currentProject.id}/tasks`);
+      board.replaceChildren();
+      for (const status of statuses) {
+        const column = make('div', 'min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-3');
+        column.dataset.status = status;
+        column.addEventListener('dragover', event => { event.preventDefault(); column.classList.add('ring-2','ring-indigo-300'); });
+        column.addEventListener('dragleave', () => column.classList.remove('ring-2','ring-indigo-300'));
+        column.addEventListener('drop', async event => {
+          event.preventDefault(); column.classList.remove('ring-2','ring-indigo-300');
+          const taskId = event.dataTransfer.getData('text/plain'); if (!taskId) return;
+          try { await api(`/api/tasks/${taskId}`, {method:'PATCH', body:JSON.stringify({status})}); await loadTasks(); }
+          catch (e) { showError(e); }
+        });
+        const matching = tasks.filter(task => task.status === status);
+        const heading = make('div', 'mb-3 flex items-center justify-between px-1');
+        heading.append(make('h2', 'text-sm font-semibold', status), make('span', 'rounded-full bg-white px-2 py-0.5 text-xs text-slate-500', String(matching.length)));
+        column.append(heading);
+        if (!matching.length) column.append(make('p', 'rounded-lg border border-dashed border-slate-300 bg-white/60 p-4 text-center text-xs text-slate-400', 'No tasks yet'));
+        for (const task of matching) column.append(renderTask(task));
+        board.append(column);
+      }
+    }
+
+    function renderTask(task) {
+      const card = make('article', 'mb-3 cursor-grab rounded-lg border border-slate-200 bg-white p-4 shadow-sm active:cursor-grabbing');
+      card.draggable = true;
+      card.addEventListener('dragstart', event => { event.dataTransfer.setData('text/plain', task.id); event.dataTransfer.effectAllowed = 'move'; });
+      const top = make('div', 'flex items-start justify-between gap-2');
+      const title = make('h3', 'text-sm font-semibold leading-5', task.title);
+      const expand = make('button', 'shrink-0 rounded px-2 text-slate-500 hover:bg-slate-100', 'Show details');
+      expand.type = 'button'; expand.setAttribute('aria-expanded', 'false');
+      const details = make('div', 'mt-3 hidden border-t border-slate-100 pt-3');
+      expand.addEventListener('click', () => { const open = details.classList.toggle('hidden') === false; expand.textContent = open ? 'Hide details' : 'Show details'; expand.setAttribute('aria-expanded', String(open)); });
+      top.append(title, expand); card.append(top);
+      if (task.description) card.append(make('p', 'mt-2 line-clamp-2 text-xs leading-5 text-slate-500', task.description));
+      const meta = make('div', 'mt-4 flex flex-wrap items-center justify-between gap-2');
+      meta.append(make('span', 'rounded-md bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700', task.priority));
+      if (task.due_date) meta.append(make('span', 'text-xs text-slate-500', `Due ${task.due_date}`));
+      const move = document.createElement('select'); move.setAttribute('aria-label', `Move ${task.title}`); move.className = 'max-w-32 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs';
+      for (const status of statuses) { const option = document.createElement('option'); option.value = status; option.textContent = status; option.selected = status === task.status; move.append(option); }
+      move.addEventListener('change', async () => { try { await api(`/api/tasks/${task.id}`, {method:'PATCH', body:JSON.stringify({status:move.value})}); await loadTasks(); } catch (e) { showError(e); } });
+      meta.append(move); card.append(meta);
+      const more = [];
+      if (task.issue_date) more.push(`Issue date: ${task.issue_date}`);
+      if (task.assignee) more.push(`Assignee: ${task.assignee}`);
+      if (task.assigned_to) more.push(`Assigned by: ${task.assigned_to}`);
+      if (more.length) details.append(make('p', 'text-xs leading-5 text-slate-500', more.join(' · ')));
+      if ((task.subtasks || []).length) {
+        const list = make('div', 'mt-2 space-y-2');
+        for (const subtask of task.subtasks) {
+          const label = make('label', 'flex items-start gap-2 text-xs leading-5 text-slate-600');
+          const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = subtask.is_done; checkbox.className = 'mt-1 accent-indigo-600';
+          checkbox.addEventListener('change', async () => { try { await api(`/api/subtasks/${subtask.id}`, {method:'PATCH', body:JSON.stringify({is_done:checkbox.checked})}); } catch (e) { showError(e); checkbox.checked = !checkbox.checked; } });
+          label.append(checkbox, make('span', subtask.is_done ? 'line-through text-slate-400' : '', subtask.title)); list.append(label);
+        }
+        details.append(list);
+      }
+      const edit = make('button', 'mt-3 mr-4 text-xs font-medium text-indigo-700 hover:text-indigo-900', 'Edit task'); edit.type = 'button';
+      edit.addEventListener('click', () => openTaskDialog(task));
+      details.append(edit);
+      const remove = make('button', 'mt-3 text-xs font-medium text-rose-600 hover:text-rose-800', 'Delete task'); remove.type = 'button';
+      remove.addEventListener('click', async () => { if (!confirm(`Delete “${task.title}”?`)) return; try { await api(`/api/tasks/${task.id}`, {method:'DELETE'}); await loadTasks(); } catch(e) { showError(e); } });
+      details.append(remove); card.append(details);
+      return card;
+    }
+
+    function addSubtaskInput(value = '') {
+      const row = make('div', 'flex gap-2');
+      const input = document.createElement('input'); input.maxLength = 240; input.value = value; input.placeholder = 'Short actionable step'; input.className = 'min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm';
+      const remove = make('button', 'rounded-lg px-3 text-slate-400 hover:bg-slate-100', '×'); remove.type = 'button'; remove.setAttribute('aria-label', 'Remove subtask'); remove.addEventListener('click', () => row.remove());
+      row.append(input, remove); subtaskInputs.append(row);
+    }
+    function openTaskDialog(task = null) {
+      editingTaskId = task?.id || null;
+      taskForm.reset(); subtaskInputs.replaceChildren(); addSubtaskInput();
+      document.querySelector('#task-issue-date').value = new Date().toISOString().slice(0,10);
+      document.querySelector('#draft-message').textContent = '';
+      taskForm.querySelector('h2').textContent = task ? 'Edit task' : 'New task';
+      document.querySelector('#save-task').textContent = task ? 'Save changes' : 'Create task';
+      if (task) {
+        taskTitle.value = task.title || ''; taskDescription.value = task.description || '';
+        document.querySelector('#task-priority').value = task.priority || 'Medium';
+        document.querySelector('#task-issue-date').value = task.issue_date || '';
+        document.querySelector('#task-due-date').value = task.due_date || '';
+        document.querySelector('#task-assignee').value = task.assignee || '';
+        document.querySelector('#task-assigned-by').value = task.assigned_to || '';
+        subtaskInputs.replaceChildren(); (task.subtasks || []).forEach(subtask => addSubtaskInput(subtask.title));
+      }
+      taskDialog.showModal(); taskTitle.focus();
+    }
+
+    document.querySelector('#new-project').addEventListener('click', async () => {
+      const name = prompt('Project name'); if (!name?.trim()) return;
+      try { const project = await api('/api/projects', {method:'POST', body:JSON.stringify({name})}); showMessage('Project created.'); await loadProjects(project.id); }
+      catch (e) { showError(e); }
+    });
+    document.querySelector('#delete-project').addEventListener('click', async () => {
+      if (!currentProject || !confirm(`Delete “${currentProject.name}” and all its tasks?`)) return;
+      try { await api(`/api/projects/${currentProject.id}`, {method:'DELETE'}); currentProject = null; showMessage('Project deleted.'); await loadProjects(); }
+      catch (e) { showError(e); }
+    });
+    document.querySelector('#new-task').addEventListener('click', openTaskDialog);
+    document.querySelectorAll('[data-close-task]').forEach(button => button.addEventListener('click', () => taskDialog.close()));
+    document.querySelector('#add-subtask').addEventListener('click', () => addSubtaskInput());
+    document.querySelector('#ai-draft').addEventListener('click', async event => {
+      const button = event.currentTarget; const problem = taskTitle.value.trim();
+      if (!problem) { document.querySelector('#draft-message').textContent = 'Enter a problem first.'; taskTitle.focus(); return; }
+      button.disabled = true; button.textContent = 'Drafting…';
       try {
-        const response = await fetch('/api/ai/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ problem }) });
-        const draft = await response.json();
-        if (!response.ok) throw new Error(draft.detail || 'Draft request failed.');
-        titleInput.value = draft.title;
-        descriptionInput.value = draft.description;
-        subtasks.replaceChildren();
-        draft.subtasks.forEach(addSubtask);
-        message.textContent = draft.message;
-      } catch (error) { message.textContent = `Could not draft: ${error.message}. Your original text is still here; continue manually.`; }
-      finally { button.disabled = false; button.textContent = '✦ AI draft'; }
+        const draft = await api('/api/ai/draft', {method:'POST', body:JSON.stringify({problem})});
+        taskTitle.value = draft.title; taskDescription.value = draft.description; subtaskInputs.replaceChildren(); draft.subtasks.forEach(addSubtaskInput);
+        document.querySelector('#draft-message').textContent = draft.message;
+      } catch (e) { document.querySelector('#draft-message').textContent = `AI draft failed: ${e.message}. You can continue manually.`; }
+      finally { button.disabled = false; button.textContent = 'AI draft'; }
     });
-    document.querySelector('#task-form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      message.textContent = 'Draft is ready. Task saving will be added with the project workflow.';
+    taskForm.addEventListener('submit', async event => {
+      event.preventDefault(); if (!currentProject) return;
+      const button = document.querySelector('#save-task'); button.disabled = true;
+      const body = {
+        title: taskTitle.value.trim(), description: taskDescription.value.trim(),
+        priority: document.querySelector('#task-priority').value,
+        issue_date: document.querySelector('#task-issue-date').value || null,
+        due_date: document.querySelector('#task-due-date').value || null,
+        assignee: document.querySelector('#task-assignee').value.trim(),
+        assigned_to: document.querySelector('#task-assigned-by').value.trim(),
+        subtasks: [...subtaskInputs.querySelectorAll('input')].map(input => input.value.trim()).filter(Boolean)
+      };
+      try {
+        if (editingTaskId) {
+          await api(`/api/tasks/${editingTaskId}`, {method:'PATCH', body:JSON.stringify(body)});
+          taskDialog.close(); showMessage('Task updated.');
+        } else {
+          await api(`/api/projects/${currentProject.id}/tasks`, {method:'POST', body:JSON.stringify(body)});
+          taskDialog.close(); showMessage('Task created.');
+        }
+        editingTaskId = null; await loadTasks();
+      }
+      catch (e) { document.querySelector('#draft-message').textContent = e.message; }
+      finally { button.disabled = false; }
     });
+    loadProjects().catch(showError);
   </script>
 </body>
 </html>
