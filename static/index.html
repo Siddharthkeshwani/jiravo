@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>Jiravo — Project workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <div class="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
+    <aside class="border-b border-slate-200 bg-white p-5 lg:min-h-screen lg:border-b-0 lg:border-r">
+      <a href="/" class="flex items-center gap-3 text-lg font-bold tracking-tight">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-white">J</span> Jiravo
+      </a>
+      <div class="mt-10 flex items-center justify-between">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Projects</h2>
+        <button aria-label="Create project" class="rounded-lg px-2 py-1 text-lg text-slate-500 hover:bg-slate-100">+</button>
+      </div>
+      <nav class="mt-3 space-y-1" aria-label="Projects">
+        <button class="w-full rounded-lg bg-indigo-50 px-3 py-2.5 text-left text-sm font-semibold text-indigo-700">Product workspace</button>
+        <button class="w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-600 hover:bg-slate-50">Engineering</button>
+        <button class="w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-600 hover:bg-slate-50">Customer portal</button>
+      </nav>
+      <div class="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-sm font-semibold">A clear place for work</p>
+        <p class="mt-1 text-xs leading-5 text-slate-500">Projects keep tasks focused and teams aligned.</p>
+      </div>
+      <div class="mt-6 flex items-center gap-3 border-t border-slate-100 pt-5">
+        <div class="grid h-9 w-9 place-items-center rounded-full bg-amber-100 text-xs font-bold text-amber-800">JD</div>
+        <div><p class="text-sm font-medium">Jordan Davis</p><p class="text-xs text-slate-500">Workspace member</p></div>
+      </div>
+    </aside>
+
+    <main class="min-w-0 p-5 sm:p-8">
+      <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-sm text-slate-500">Projects <span class="mx-1">/</span> Product workspace</p>
+          <h1 class="mt-1 text-2xl font-bold tracking-tight">Product workspace</h1>
+          <p class="mt-1 text-sm text-slate-500">Plan work, keep details together, and see what’s moving.</p>
+        </div>
+        <button id="new-task-button" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">+ New task</button>
+      </header>
+
+      <section class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Task board">
+        <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-3">
+          <div class="mb-3 flex items-center justify-between px-1"><h2 class="text-sm font-semibold">To Do</h2><span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500">2</span></div>
+          <article class="mb-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Improve onboarding checklist</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div>
+            <p class="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">Make the first project setup easier for new team members.</p>
+            <div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">Medium</span><span class="text-xs text-slate-500">Due Jun 18</span></div>
+          </article>
+          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Review empty states</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div><div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">Low</span><span class="text-xs text-slate-500">Due Jun 20</span></div></article>
+        </div>
+        <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-3">
+          <div class="mb-3 flex items-center justify-between px-1"><h2 class="text-sm font-semibold">In Progress</h2><span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500">1</span></div>
+          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Build team dashboard</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div><p class="mt-2 text-xs leading-5 text-slate-500">Bring active work and recent updates into one view.</p><div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700">High</span><span class="text-xs text-slate-500">Due Jun 16</span></div></article>
+        </div>
+        <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-3">
+          <div class="mb-3 flex items-center justify-between px-1"><h2 class="text-sm font-semibold">QA</h2><span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500">1</span></div>
+          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Check notification settings</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div><div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">Medium</span><span class="text-xs text-slate-500">Due Jun 17</span></div></article>
+        </div>
+        <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-100/70 p-3">
+          <div class="mb-3 flex items-center justify-between px-1"><h2 class="text-sm font-semibold">Released</h2><span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500">1</span></div>
+          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-semibold leading-5">Refresh project overview</h3><button aria-label="Expand task" class="text-slate-400">⌄</button></div><div class="mt-4 flex items-center justify-between"><span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">Low</span><span class="text-xs text-slate-500">Released Jun 10</span></div></article>
+        </div>
+      </section>
+      <footer class="mt-8 text-center text-xs text-slate-400">Jiravo workspace preview · Your projects, your team’s work</footer>
+    </main>
+  </div>
+  <dialog id="task-dialog" class="w-[min(92vw,620px)] rounded-2xl border border-slate-200 p-0 shadow-2xl backdrop:bg-slate-900/30">
+    <form id="task-form" class="space-y-4 p-6">
+      <div class="flex items-start justify-between"><div><h2 class="text-lg font-bold">Draft a task</h2><p class="mt-1 text-sm text-slate-500">Describe the problem. AI can suggest a title, details, and steps.</p></div><button type="button" id="close-task-dialog" aria-label="Close" class="rounded-lg px-2 text-xl text-slate-400 hover:bg-slate-100">×</button></div>
+      <label class="block text-sm font-medium">Title / problem
+        <div class="mt-1 flex gap-2"><input id="task-title" required maxlength="160" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="What needs to be done?"><button id="ai-draft-button" type="button" class="shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100">✦ AI draft</button></div>
+      </label>
+      <label class="block text-sm font-medium">Description<textarea id="task-description" rows="4" maxlength="4000" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Add helpful context..."></textarea></label>
+      <div><p class="text-sm font-medium">Subtasks</p><div id="draft-subtasks" class="mt-2 space-y-2"></div><button id="add-subtask" type="button" class="mt-2 text-sm font-semibold text-indigo-700 hover:text-indigo-900">+ Add a step</button></div>
+      <p id="draft-message" role="status" class="min-h-5 text-sm text-slate-500"></p>
+      <div class="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" id="cancel-task" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button><button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Save draft</button></div>
+    </form>
+  </dialog>
+  <script>
+    const dialog = document.querySelector('#task-dialog');
+    const titleInput = document.querySelector('#task-title');
+    const descriptionInput = document.querySelector('#task-description');
+    const subtasks = document.querySelector('#draft-subtasks');
+    const message = document.querySelector('#draft-message');
+    function addSubtask(value = '') {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      const input = document.createElement('input');
+      input.type = 'text'; input.maxLength = 240; input.value = value;
+      input.placeholder = 'Short actionable step';
+      input.className = 'min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm';
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', 'Remove subtask');
+      remove.className = 'rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-100';
+      remove.addEventListener('click', () => row.remove());
+      row.append(input, remove); subtasks.append(row);
+    }
+    document.querySelector('#new-task-button').addEventListener('click', () => { dialog.showModal(); titleInput.focus(); });
+    document.querySelector('#close-task-dialog').addEventListener('click', () => dialog.close());
+    document.querySelector('#cancel-task').addEventListener('click', () => dialog.close());
+    document.querySelector('#add-subtask').addEventListener('click', () => addSubtask());
+    document.querySelector('#ai-draft-button').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      const problem = titleInput.value.trim();
+      if (!problem) { message.textContent = 'Enter a problem first.'; titleInput.focus(); return; }
+      button.disabled = true; button.textContent = 'Drafting…'; message.textContent = 'Preparing your draft…';
+      try {
+        const response = await fetch('/api/ai/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ problem }) });
+        const draft = await response.json();
+        if (!response.ok) throw new Error(draft.detail || 'Draft request failed.');
+        titleInput.value = draft.title;
+        descriptionInput.value = draft.description;
+        subtasks.replaceChildren();
+        draft.subtasks.forEach(addSubtask);
+        message.textContent = draft.message;
+      } catch (error) { message.textContent = `Could not draft: ${error.message}. Your original text is still here; continue manually.`; }
+      finally { button.disabled = false; button.textContent = '✦ AI draft'; }
+    });
+    document.querySelector('#task-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      message.textContent = 'Draft is ready. Task saving will be added with the project workflow.';
+    });
+  </script>
+</body>
+</html>
