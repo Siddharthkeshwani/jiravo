@@ -2,12 +2,22 @@ from pathlib import Path
 import re
 
 from fastapi.testclient import TestClient
+import pytest
 
 import app as app_module
 from api.index import app as vercel_app
 from ai import TaskDraft, groq_base_url
 
 client = TestClient(app_module.app)
+
+
+@pytest.fixture(autouse=True)
+def authenticated_test_user():
+    app_module.app.dependency_overrides[app_module.get_current_user] = lambda: app_module.AuthUser(
+        id="test-user", email="test@example.com", role="admin"
+    )
+    yield
+    app_module.app.dependency_overrides.pop(app_module.get_current_user, None)
 
 
 def test_vercel_entrypoint_exports_fastapi_app():
@@ -33,9 +43,21 @@ def test_home_and_static_ui_routes():
 
 def test_health_without_database_configuration(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(app_module, "check_ai_health", lambda: "not_configured")
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "database": "not_configured"}
+    assert response.json() == {"status": "degraded", "database": "not_configured", "ai": "not_configured"}
+
+
+def test_api_requires_auth_without_session():
+    app_module.app.dependency_overrides.pop(app_module.get_current_user, None)
+    try:
+        response = client.get("/api/projects")
+        assert response.status_code == 401
+    finally:
+        app_module.app.dependency_overrides[app_module.get_current_user] = lambda: app_module.AuthUser(
+            id="test-user", email="test@example.com", role="admin"
+        )
 
 
 def test_ai_route_manual_fallback_when_unconfigured(monkeypatch):
@@ -67,6 +89,16 @@ def test_ai_route_falls_back_on_provider_error(monkeypatch):
     assert response.json()["title"] == "Original issue"
 
 
+def test_ai_masks_common_pii_before_groq(monkeypatch):
+    from ai import mask_pii
+    sample = "Contact jane.doe@example.com at 415-555-0198 or SSN 123-45-6789"
+    masked = mask_pii(sample)
+    assert "jane.doe@example.com" not in masked
+    assert "415-555-0198" not in masked
+    assert "123-45-6789" not in masked
+    assert "[EMAIL]" in masked and "[PHONE]" in masked and "[SSN]" in masked
+
+
 def test_ai_draft_rejects_empty_problem():
     response = client.post("/api/ai/draft", json={"problem": " "})
     assert response.status_code == 422
@@ -85,12 +117,20 @@ def test_projects_tasks_status_subtasks_and_isolation():
     assert second.status_code == 201
     second_project = second.json()
     try:
-        created = client.post(f"/api/projects/{first_project['id']}/tasks", json={
+        request_key = "test-task-create-once"
+        created = client.post(f"/api/projects/{first_project['id']}/tasks", headers={"Idempotency-Key": request_key}, json={
             "title": "Wire task creation", "description": "Create and move tasks",
             "priority": "High", "subtasks": ["Add route", "Render board"],
         })
         assert created.status_code == 201
         task = created.json()
+        duplicate = client.post(f"/api/projects/{first_project['id']}/tasks", headers={"Idempotency-Key": request_key}, json={
+            "title": "Wire task creation", "description": "Create and move tasks",
+            "priority": "High", "subtasks": ["Add route", "Render board"],
+        })
+        assert duplicate.status_code == 201
+        assert duplicate.json()["id"] == task["id"]
+        assert len(client.get(f"/api/projects/{first_project['id']}/tasks").json()) == 1
         assert len(task["subtasks"]) == 2
         assert client.get(f"/api/projects/{second_project['id']}/tasks").json() == []
 

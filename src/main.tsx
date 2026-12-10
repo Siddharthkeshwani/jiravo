@@ -1,4 +1,4 @@
-import { useEffect, useState, type DragEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 
@@ -18,6 +18,7 @@ type Task = {
   subtasks: Subtask[];
 };
 type Draft = { title: string; description: string; subtasks: string[]; generated: boolean; message: string };
+type User = { id: string; email: string; role: "admin" | "member" };
 type TaskForm = {
   title: string;
   description: string;
@@ -37,9 +38,10 @@ const blankTask = (): TaskForm => ({
 });
 
 async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = sessionStorage.getItem("jiravo_access_token");
   const response = await fetch(path, {
     ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers },
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({})) as { detail?: string };
@@ -49,6 +51,8 @@ async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -59,6 +63,15 @@ function App() {
   const [form, setForm] = useState<TaskForm>(blankTask);
   const [draftMessage, setDraftMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const projectSubmitting = useRef(false);
+  const taskSubmitting = useRef(false);
+  const taskRequestKey = useRef("");
+
+  useEffect(() => {
+    const token = sessionStorage.getItem("jiravo_access_token");
+    if (!token) { setAuthChecked(true); return; }
+    api<User>("/api/auth/me").then(setUser).catch(() => sessionStorage.removeItem("jiravo_access_token")).finally(() => setAuthChecked(true));
+  }, []);
 
   const currentProject = projects.find((project) => project.id === projectId) ?? null;
 
@@ -77,7 +90,7 @@ function App() {
     setTasks(await api<Task[]>(`/api/projects/${forProjectId}/tasks`));
   }
 
-  useEffect(() => { loadProjects().catch((error: Error) => reportError(error)); }, []);
+  useEffect(() => { if (user) loadProjects().catch((error: Error) => reportError(error)); }, [user]);
   useEffect(() => {
     if (!projectId) { setTasks([]); return; }
     let active = true;
@@ -100,13 +113,15 @@ function App() {
   }
 
   async function createProject() {
+    if (projectSubmitting.current) return;
     const name = window.prompt("Project name")?.trim();
     if (!name) return;
+    projectSubmitting.current = true;
     try {
-      const project = await api<Project>("/api/projects", { method: "POST", body: JSON.stringify({ name }) });
+      const project = await api<Project>("/api/projects", { method: "POST", headers: { "Idempotency-Key": crypto.randomUUID() }, body: JSON.stringify({ name }) });
       await loadProjects(project.id);
       reportMessage("Project created.");
-    } catch (error) { reportError(error as Error); }
+    } catch (error) { reportError(error as Error); } finally { projectSubmitting.current = false; }
   }
 
   async function deleteProject() {
@@ -119,6 +134,7 @@ function App() {
   }
 
   function openCreateTask() {
+    taskRequestKey.current = crypto.randomUUID();
     setEditingTaskId(null);
     setForm(blankTask());
     setDraftMessage("");
@@ -156,7 +172,8 @@ function App() {
 
   async function saveTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!projectId) return;
+    if (!projectId || taskSubmitting.current) return;
+    taskSubmitting.current = true;
     setSaving(true);
     const payload = {
       ...form,
@@ -173,7 +190,7 @@ function App() {
         await api<Task>(`/api/tasks/${editingTaskId}`, { method: "PATCH", body: JSON.stringify(payload) });
         reportMessage("Task updated.");
       } else {
-        await api<Task>(`/api/projects/${projectId}/tasks`, { method: "POST", body: JSON.stringify(payload) });
+        await api<Task>(`/api/projects/${projectId}/tasks`, { method: "POST", headers: { "Idempotency-Key": taskRequestKey.current }, body: JSON.stringify(payload) });
         reportMessage("Task created.");
       }
       setModalOpen(false);
@@ -181,8 +198,17 @@ function App() {
       await loadTasks();
     } catch (error) {
       setDraftMessage((error as Error).message);
-    } finally { setSaving(false); }
+    } finally { taskSubmitting.current = false; setSaving(false); }
   }
+
+  async function signOut() {
+    try { await api<null>("/api/auth/signout", { method: "POST" }); } catch { /* Local session is still cleared. */ }
+    sessionStorage.removeItem("jiravo_access_token");
+    setUser(null); setProjects([]); setProjectId(null); setTasks([]);
+  }
+
+  if (!authChecked) return <main className="grid min-h-screen place-items-center text-sm text-slate-500">Checking session…</main>;
+  if (!user) return <AuthScreen onAuthenticated={setUser} onMessage={reportMessage} onError={reportError} />;
 
   async function moveTask(taskId: string, status: string) {
     try {
@@ -226,7 +252,7 @@ function App() {
           {projects.map((project) => <button key={project.id} type="button" onClick={() => setProjectId(project.id)} className={`w-full rounded-lg px-3 py-2.5 text-left text-sm ${project.id === projectId ? "bg-indigo-50 font-semibold text-indigo-700" : "text-slate-600 hover:bg-slate-50"}`}>{project.name}</button>)}
         </nav>
         <div className="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-sm font-semibold">A clear place for work</p><p className="mt-1 text-xs leading-5 text-slate-500">Every project has its own task board.</p></div>
-        <div className="mt-6 border-t border-slate-100 pt-5"><p className="text-xs text-slate-500">Workspace tasks</p></div>
+        <div className="mt-6 border-t border-slate-100 pt-5"><p className="truncate text-xs text-slate-500">{user.email} · {user.role}</p><button type="button" onClick={() => void signOut()} className="mt-3 text-xs font-medium text-indigo-700">Sign out</button></div>
       </aside>
 
       <main className="min-w-0 p-5 sm:p-8">
@@ -271,6 +297,28 @@ function App() {
       </div>}
     </div>
   );
+}
+
+function AuthScreen({ onAuthenticated, onMessage, onError }: { onAuthenticated: (user: User) => void; onMessage: (message: string) => void; onError: (error: Error) => void }) {
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true; setBusy(true);
+    try {
+      const result = await api<{ user: User; access_token: string | null; requires_email_confirmation?: boolean; message?: string }>(`/api/auth/${mode}`, { method: "POST", body: JSON.stringify({ email, password }) });
+      if (result.access_token) {
+        sessionStorage.setItem("jiravo_access_token", result.access_token);
+        onAuthenticated(result.user);
+      } else onMessage(result.message || "Check your email to confirm your account, then sign in.");
+    } catch (error) { onError(error as Error); }
+    finally { submitting.current = false; setBusy(false); }
+  }
+  return <main className="grid min-h-screen place-items-center bg-slate-50 p-5"><section className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"><a href="/" className="flex items-center gap-3 text-lg font-bold"><span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-white">J</span>Jiravo</a><h1 className="mt-7 text-xl font-bold">{mode === "signin" ? "Welcome back" : "Create your account"}</h1><p className="mt-1 text-sm text-slate-500">Sign in with your work email to open your workspace.</p><form onSubmit={(event) => void submit(event)} className="mt-5 space-y-4"><label className="block text-sm font-medium">Email<input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" /></label><label className="block text-sm font-medium">Password<input type="password" required minLength={8} maxLength={128} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" /></label><button disabled={busy} className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Sign up"}</button></form><button type="button" onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="mt-4 text-sm font-medium text-indigo-700">{mode === "signin" ? "New here? Create an account" : "Already have an account? Sign in"}</button></section></main>;
 }
 
 type TaskCardProps = {
