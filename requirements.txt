@@ -3,5 +3,6 @@ uvicorn
 psycopg2-binary
 python-dotenv
 groq
+# Local API tests
 pytest
 httpx

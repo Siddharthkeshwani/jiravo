@@ -15,10 +15,12 @@ from pydantic import BaseModel, Field, field_validator, ConfigDict
 from ai import draft_task
 
 ROOT = Path(__file__).resolve().parent
+FRONTEND_DIST = ROOT / "dist"
+FRONTEND_ASSETS = FRONTEND_DIST / "assets"
+LEGACY_STATIC = ROOT / "static"
 load_dotenv(ROOT / ".env")
 
 app = FastAPI(title="Jiravo", version="0.1.0")
-app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
 class DraftRequest(BaseModel):
@@ -141,8 +143,12 @@ def fetchall_dict(cur):
 
 
 @app.get("/")
+@app.get("/static/index.html", include_in_schema=False)
 def index():
-    return FileResponse(ROOT / "static" / "index.html")
+    built_index = FRONTEND_DIST / "index.html"
+    if not built_index.is_file():
+        raise HTTPException(status_code=503, detail="Frontend build is missing; run npm run build")
+    return FileResponse(built_index)
 
 
 @app.get("/api/health")
@@ -316,3 +322,8 @@ def ai_draft(request: DraftRequest):
         "fallback": not generated,
         "message": "AI draft ready to review." if generated else failure_reason,
     }
+
+
+# Keep existing static URLs available while serving Vite's hashed React bundle.
+app.mount("/static", StaticFiles(directory=LEGACY_STATIC, check_dir=False), name="static")
+app.mount("/assets", StaticFiles(directory=FRONTEND_ASSETS, check_dir=False), name="assets")

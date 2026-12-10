@@ -1,19 +1,34 @@
+from pathlib import Path
+import re
+
 from fastapi.testclient import TestClient
 
 import app as app_module
+from api.index import app as vercel_app
 from ai import TaskDraft, groq_base_url
 
 client = TestClient(app_module.app)
 
 
+def test_vercel_entrypoint_exports_fastapi_app():
+    assert vercel_app is app_module.app
+
+
 def test_home_and_static_ui_routes():
     home = client.get("/")
     assert home.status_code == 200
-    assert "Jiravo" in home.text
-    assert "dragstart" in home.text
-    assert "event.dataTransfer.getData" in home.text
-    assert "Edit task" in home.text
-    assert client.get("/static/index.html").status_code == 200
+    assert 'id="root"' in home.text
+    assert "/assets/" in home.text
+    bundle = re.search(r'src="(/assets/[^\"]+\.js)"', home.text)
+    stylesheet = re.search(r'href="(/assets/[^\"]+\.css)"', home.text)
+    assert bundle and client.get(bundle.group(1)).status_code == 200
+    assert stylesheet and client.get(stylesheet.group(1)).status_code == 200
+    legacy_page = client.get("/static/index.html")
+    assert legacy_page.status_code == 200
+    assert 'id="root"' in legacy_page.text
+    frontend = (Path(__file__).resolve().parents[1] / "src" / "main.tsx").read_text(encoding="utf-8")
+    assert "onDragStart" in frontend and "onDrop" in frontend
+    assert "Edit task" in frontend
 
 
 def test_health_without_database_configuration(monkeypatch):
