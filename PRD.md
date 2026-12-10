@@ -35,4 +35,4 @@ FastAPI backend; HTML + Tailwind + vanilla JavaScript frontend; Supabase Postgre
 2. **Core workflow (12 min):** Build project list/create/delete and isolated four-column board; implement task CRUD, status updates, expandable details, and checked subtasks.
 3. **AI + ship (8 min):** Add Groq draft endpoint and review UI, polish spacing/responsive layout and deletion confirmation, then configure Vercel env vars and deploy a smoke-tested MVP.
 
-**MVP acceptance:** A user can create two projects, see separate boards, create/edit/move/delete a task with checked subtasks, and use AI to draft editable task content without blocking manual entry.
+**MVP acceptance:** A user can create two projects, see separate boards, create/edit/move/delete a task with checked subtasks, and use AI to draft editable task content without blocking manual entry. 
